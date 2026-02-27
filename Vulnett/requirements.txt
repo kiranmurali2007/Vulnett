@@ -1,0 +1,21 @@
+flask
+pyngrok
+reportlab
+
+# ==========================================
+# VULNETT SECURITY SYSTEMS - USAGE GUIDE
+# ==========================================
+#
+# 1. INSTALLATION:
+#    Run './setup.sh' to install system and python dependencies.
+#
+# 2. ENVIRONMENT ACTIVATION:
+#    source .venv/bin/activate
+#
+# 3. NGROK TOKEN (One-time setup):
+#    ngrok config add-authtoken <YOUR_TOKEN>
+#
+# 4. EXECUTION:
+#    python3 scanner.py
+#
+# ==========================================

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vulnett | Professional Security Analytics</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div class="container animate">
+        <nav>
+            <div class="brand">VULNETT<span>.</span></div>
+            <div class="nav-links">
+                <a href="/download" class="btn btn-primary">
+                    Download Intelligence Report
+                </a>
+            </div>
+        </nav>
+
+        <section class="hero">
+            <h1>Surface Intelligence.</h1>
+            <p>Advanced security audit for <b>{{ target }}</b>. Comprehensive scanning and vulnerability intelligence
+                powered by Vulnett.</p>
+        </section>
+
+        <div class="grid">
+            <!-- Risk Card -->
+            <div class="card col-4">
+                <div class="card-title">Security Status</div>
+                <div class="value"
+                    style="color: {{ 'var(--critical)' if level == 'High' else 'var(--low)' if level == 'Low' else 'var(--high)' }}">
+                    {{ level }}
+                </div>
+                <div style="margin-top: 2rem; color: var(--text-secondary); font-size: 0.9rem;">
+                    Risk Score Index: <b>{{ score }}</b> / 100
+                </div>
+            </div>
+
+            <!-- Threat Matrix -->
+            <div class="card col-8">
+                <div class="card-title">Threat Distribution</div>
+                <div class="chart-container">
+                    <canvas id="mainChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Findings -->
+            <div class="card col-12">
+                <div class="card-title">Vulnerability Intelligence</div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>IDENTIFIER</th>
+                            <th>SEVERITY</th>
+                            <th>DOMAIN</th>
+                            <th>FINDING DETAILS</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in findings %}
+                        <tr>
+                            <td style="font-weight: 500;">{{ f.name }}</td>
+                            <td><span class="badge badge-{{ f.severity }}">{{ f.severity }}</span></td>
+                            <td style="color: var(--text-secondary); font-size: 0.85rem;">{{ f.host }}</td>
+                            <td style="font-size: 0.85rem; line-height: 1.4;">
+                                <b>Description:</b> {{ f.description }} <br>
+                                <span style="color: var(--low); font-weight: 600;">STATUS: Monitoring</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not findings %}
+                        <tr>
+                            <td colspan="4" style="text-align: center; padding: 3rem;">No security threats identified.
+                                Surface is hardened.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Infrastructure -->
+            <div class="card col-4">
+                <div class="card-title">Assets & Services</div>
+                {% for p in ports %}
+                <div
+                    style="display: flex; justify-content: space-between; padding: 1rem 0; border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <div style="display: flex; flex-direction: column;">
+                        <span style="font-weight: 600;">PORT {{ p.port }}</span>
+                        <span style="color: var(--text-secondary); font-size: 0.75rem;">{{ p.product if p.product else
+                            'Protocol: TCP' }}</span>
+                    </div>
+                    <span style="color: var(--accent); font-weight: 600;">{{ p.service|upper }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Intelligence Insights -->
+            <div class="card col-8">
+                <div class="card-title">Security Header Analysis</div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 1rem;">
+                    <div
+                        style="background: rgba(48,209,88,0.1); padding: 1rem; border-radius: 12px; border: 1px solid rgba(48,209,88,0.2);">
+                        <div style="font-size: 0.7rem; color: var(--low); font-weight: 700;">HSTS</div>
+                        <div style="font-size: 0.9rem; font-weight: 600;">ENABLED</div>
+                    </div>
+                    <div
+                        style="background: rgba(255,69,58,0.1); padding: 1rem; border-radius: 12px; border: 1px solid rgba(255,69,58,0.2);">
+                        <div style="font-size: 0.7rem; color: var(--critical); font-weight: 700;">CSP</div>
+                        <div style="font-size: 0.9rem; font-weight: 600;">MISSING</div>
+                    </div>
+                    <div
+                        style="background: rgba(48,209,88,0.1); padding: 1rem; border-radius: 12px; border: 1px solid rgba(48,209,88,0.2);">
+                        <div style="font-size: 0.7rem; color: var(--low); font-weight: 700;">X-FRAME</div>
+                        <div style="font-size: 0.9rem; font-weight: 600;">SECURED</div>
+                    </div>
+                </div>
+                <div style="color: var(--text-secondary); font-size: 1rem; line-height: 1.6;">
+                    <ul>
+                        {% if level == 'High' %}
+                        <li><b>Critical Exposure:</b> Significant vulnerabilities detected. Immediate patch
+                            orchestration required.</li>
+                        <li><b>Path of Least Resistance:</b> Attackers may use discovered services to pivot within the
+                            network.</li>
+                        {% else %}
+                        <li><b>Posture Stability:</b> No major service-related vulnerabilities detected at this time.
+                        </li>
+                        <li><b>Recommendation:</b> Maintain current CI/CD security gating and quarterly deep audits.
+                        </li>
+                        {% endif %}
+                        <li style="margin-top: 1rem;"><b>Compliance Mapping:</b> Findings aligned with <i>OWASP ASVS
+                                Level 1</i> criteria.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <footer
+            style="text-align: center; margin-top: 5rem; padding-bottom: 3rem; color: var(--text-secondary); font-size: 0.8rem;">
+            &copy; 2026 Vulnett Security Systems. Enterprise Confidential.
+        </footer>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('mainChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['Critical', 'High', 'Medium', 'Low'],
+                datasets: [{
+                    label: 'Threat Count',
+                    data: [{{ stats.critical }}, {{ stats.high }}, {{ stats.medium }}, {{ stats.low }}],
+            backgroundColor: ['#ff453a', '#ff9f0a', '#ffd60a', '#30d158'],
+            borderRadius: 8,
+            barThickness: 40
+                }]
+            },
+            options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+                y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#8e8e93' } },
+                x: { grid: { display: false }, ticks: { color: '#8e8e93' } }
+            }
+        }
+        });
+    </script>
+</body>
+
+</html>

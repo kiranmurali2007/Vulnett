@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vulnett | Nexus</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <style>
+        body,
+        html {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #000;
+        }
+
+        .nexus-box {
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            padding: 2rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-top: 3rem;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 1.2rem 1.5rem;
+            border-radius: 16px;
+            color: #fff;
+            font-size: 1.1rem;
+            outline: none;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 20px rgba(0, 122, 255, 0.2);
+        }
+
+        .btn-large {
+            margin-top: 2rem;
+            width: 100%;
+            padding: 1.2rem;
+            font-size: 1rem;
+            border: none;
+            cursor: pointer;
+            background: #fff;
+            color: #000;
+            border-radius: 16px;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .btn-large:hover {
+            transform: scale(1.02);
+            opacity: 0.9;
+        }
+
+        .brand-logo {
+            font-size: 2.5rem;
+            font-weight: 800;
+            letter-spacing: -2px;
+            margin-bottom: 0.5rem;
+        }
+
+        .brand-logo span {
+            color: var(--accent);
+        }
+
+        .subtitle {
+            color: var(--text-secondary);
+            font-size: 1.8rem;
+            /* Enlarged 2x */
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Loading Overlay */
+        #loader {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            z-index: 999;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .percentage-counter {
+            color: #fff;
+            font-size: 4rem;
+            /* Prominent percentage */
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .progress-container {
+            width: 500px;
+            /* Wider bar */
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: #fff;
+            transition: width 0.3s ease;
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.4);
+        }
+
+        .process-preview {
+            color: var(--text-secondary);
+            font-family: monospace;
+            font-size: 1.6rem;
+            /* Enlarged 2x */
+            height: 40px;
+            overflow: hidden;
+            text-align: center;
+            opacity: 0.6;
+            margin-top: 1rem;
+        }
+
+        @keyframes fadeInUpMini {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .log-entry {
+            animation: fadeInUpMini 0.3s forwards;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="loader">
+        <div class="brand-logo" style="font-size: 3rem; margin-bottom: 0;">VULNETT<span>.</span></div>
+        <div class="percentage-counter" id="p-count">0%</div>
+        <div class="subtitle" id="status-header">Orchestrating...</div>
+
+        <div class="progress-container">
+            <div id="p-bar" class="progress-bar"></div>
+        </div>
+
+        <div id="process-logs" class="process-preview">
+            Initializing secure handshake...
+        </div>
+    </div>
+
+    <div class="nexus-box animate">
+        <div class="brand-logo">VULNETT<span>.</span></div>
+        <div class="subtitle">Nexus Intelligence Gateway</div>
+
+        <form id="scanForm" action="/initiate_scan" method="POST">
+            <div class="input-group">
+                <input type="text" id="targetInput" name="target" placeholder="Enter target domain (e.g. example.com)"
+                    required>
+            </div>
+            <button type="submit" class="btn-large">Analyze Perimeter</button>
+        </form>
+    </div>
+
+    <script>
+        const logs = [
+            "Initializing Vulnett Nexus Protocol v4.2...",
+            "Establishing encrypted tunnel (AES-256)...",
+            "Launching Nmap Service Discovery (Top Ports)...",
+            "Analyzing perimeter response patterns...",
+            "Identifying service signatures and products...",
+            "Triggering Nuclei Vulnerability Intelligence...",
+            "Probing for critical CVE exposures...",
+            "Executing policy-based security audits...",
+            "Correlating threat vectors...",
+            "Compiling Intelligence Dashboard...",
+            "Finalizing Secure Link Generation..."
+        ];
+
+        document.getElementById('scanForm').addEventListener('submit', function (e) {
+            document.getElementById('loader').style.display = 'flex';
+
+            let progress = 0;
+            const pBar = document.getElementById('p-bar');
+            const pCount = document.getElementById('p-count');
+            const logBox = document.getElementById('process-logs');
+            const statusHeader = document.getElementById('status-header');
+
+            let logIndex = 0;
+            const interval = setInterval(() => {
+                progress += (Math.random() * 2);
+                if (progress > 99) progress = 99;
+
+                const displayProgress = Math.floor(progress);
+                pBar.style.width = displayProgress + '%';
+                pCount.innerText = displayProgress + '%';
+
+                if (logIndex < logs.length) {
+                    logBox.innerHTML = `<div class="log-entry">${logs[logIndex]}</div>`;
+                    if (progress > (logIndex + 1) * (100 / logs.length)) {
+                        logIndex++;
+                    }
+                }
+
+                if (progress > 30) statusHeader.innerText = "Network Discovery...";
+                if (progress > 60) statusHeader.innerText = "Auditing Vulnerabilities...";
+                if (progress > 85) statusHeader.innerText = "Finalizing Assets...";
+            }, 600);
+        });
+    </script>
+</body>
+
+</html>
